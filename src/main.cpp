@@ -46,6 +46,7 @@ bool g_staleReading = false;
 bool g_lowBatteryNotified = false;
 bool g_startHidden = false;
 BatteryReading g_lastReading{};
+BatteryPercentStabilizer g_percentStabilizer;
 
 std::wstring ModulePath() {
     std::array<wchar_t, 32768> path{};
