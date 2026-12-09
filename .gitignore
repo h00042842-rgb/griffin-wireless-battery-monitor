@@ -1,0 +1,10 @@
+# Build output
+/build/
+/dist/
+/out/
+/CMakeFiles/
+/CMakeCache.txt
+/Testing/
+/.vs/
+*.user
+*.suo
