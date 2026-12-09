@@ -32,6 +32,9 @@ jobs:
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
 
+      - name: Prepare installer output directory
+        run: New-Item -ItemType Directory -Force -Path dist | Out-Null
+
       - name: Build installer
         shell: pwsh
         run: |
