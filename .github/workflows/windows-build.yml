@@ -35,19 +35,19 @@ jobs:
       - name: Build installer
         shell: pwsh
         run: |
-          $iscc = "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) {
             throw "Inno Setup compiler was not found: $iscc"
           }
-          & $iscc "/DAppVersion=$env:APP_VERSION" "installer\\GriffinWireless.iss"
+          & $iscc "/DAppVersion=$env:APP_VERSION" "installer\GriffinWireless.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Prepare portable package
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path "dist\\portable" | Out-Null
-          Copy-Item "build\\Release\\GriffinWireless.exe" "dist\\portable\\GriffinWireless.exe"
-          Compress-Archive -Path "dist\\portable\\*" -DestinationPath "dist\\GriffinWireless-portable.zip" -Force
+          New-Item -ItemType Directory -Force -Path "dist\portable" | Out-Null
+          Copy-Item "build\Release\GriffinWireless.exe" "dist\portable\GriffinWireless.exe"
+          Compress-Archive -Path "dist\portable\*" -DestinationPath "dist\GriffinWireless-portable.zip" -Force
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
