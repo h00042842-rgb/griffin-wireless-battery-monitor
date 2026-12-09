@@ -68,7 +68,7 @@ bool IsAutostartEnabled() {
         reinterpret_cast<BYTE*>(value.data()), &bytes);
     RegCloseKey(key);
 
-    return status == ERROR_SUCCESS && type == REG_SZ && value[0] != L'\\0';
+    return status == ERROR_SUCCESS && type == REG_SZ && value[0] != L'\0';
 }
 
 bool SetAutostartEnabled(bool enabled) {
