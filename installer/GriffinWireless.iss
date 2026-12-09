@@ -10,11 +10,11 @@ AppId={{E58E1D10-1EA7-4A7F-82CC-4ED7BA90A602}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher=Griffin Wireless
-DefaultDirName={localappdata}\\Programs\\Griffin Wireless
+DefaultDirName={localappdata}\Programs\Griffin Wireless
 DefaultGroupName={#AppName}
 UninstallDisplayName={#AppName}
-UninstallDisplayIcon={app}\\{#AppExeName}
-OutputDir=..\\dist
+UninstallDisplayIcon={app}\{#AppExeName}
+OutputDir=..\dist
 OutputBaseFilename=GriffinWireless-Setup
 Compression=lzma2
 SolidCompression=yes
@@ -28,19 +28,19 @@ RestartApplications=no
 SetupLogging=yes
 
 [Languages]
-Name: "russian"; MessagesFile: "compiler:Languages\\Russian.isl"
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Tasks]
 Name: "autostart"; Description: "Автоматический запуск при старте Windows"; GroupDescription: "Дополнительные параметры:"; Flags: unchecked
 
 [Files]
-Source: "..\\build\\Release\\{#AppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\build\Release\{#AppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\\{#AppName}"; Filename: "{app}\\{#AppExeName}"
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"
 
 [Registry]
-Root: HKCU; Subkey: "Software\\Microsoft\\Windows\\CurrentVersion\\Run"; ValueType: string; ValueName: "GriffinWireless"; ValueData: """{app}\\{#AppExeName}"" --startup"; Tasks: autostart; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "GriffinWireless"; ValueData: """{app}\{#AppExeName}"" --startup"; Tasks: autostart; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{app}\\{#AppExeName}"; Description: "Запустить Griffin Wireless"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExeName}"; Description: "Запустить Griffin Wireless"; Flags: nowait postinstall skipifsilent
