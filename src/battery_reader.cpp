@@ -24,6 +24,11 @@ constexpr BYTE kReportId = 0x05;
 constexpr BYTE kBatteryCommand = 0x90;
 constexpr DWORD kQueryDelayMs = 20;
 
+// GUID_DEVINTERFACE_HID from the Windows HID class interface definition.
+constexpr GUID kHidInterfaceGuid{
+    0x4D1E55B2, 0xF16F, 0x11CF, {0x88, 0xCB, 0x00, 0x11, 0x11, 0x00, 0x00, 0x30}
+};
+
 class UniqueHandle {
 public:
     explicit UniqueHandle(HANDLE value = INVALID_HANDLE_VALUE) noexcept : value_(value) {}
@@ -190,7 +195,7 @@ ReadResult ReadM602KsBattery() {
     }
 
     DeviceInfoSet devices(SetupDiGetClassDevsW(
-        &GUID_DEVINTERFACE_HID, nullptr, nullptr,
+        &kHidInterfaceGuid, nullptr, nullptr,
         DIGCF_PRESENT | DIGCF_DEVICEINTERFACE));
 
     if (devices.get() == INVALID_HANDLE_VALUE) {
@@ -208,7 +213,7 @@ ReadResult ReadM602KsBattery() {
         interfaceData.cbSize = sizeof(interfaceData);
 
         if (!SetupDiEnumDeviceInterfaces(devices.get(), nullptr,
-                                         &GUID_DEVINTERFACE_HID, index,
+                                         &kHidInterfaceGuid, index,
                                          &interfaceData)) {
             if (GetLastError() == ERROR_NO_MORE_ITEMS) {
                 break;
