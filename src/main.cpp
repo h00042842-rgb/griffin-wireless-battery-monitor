@@ -198,7 +198,11 @@ void PollBattery() {
     const ReadResult result = ReadM602KsBattery();
 
     if (result.status == ReadStatus::Ok) {
+        const bool powerStateChanged = g_hasReading &&
+            (g_lastReading.usbConnected != result.reading.usbConnected);
         g_lastReading = result.reading;
+        g_lastReading.percent = g_percentStabilizer.Update(
+            result.reading.percent, powerStateChanged);
         g_hasReading = true;
         g_staleReading = false;
         SetStatus(result.detail);
