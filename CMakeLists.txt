@@ -12,6 +12,7 @@ endif()
 add_executable(GriffinWireless WIN32
     src/main.cpp
     src/battery_reader.cpp
+    app.rc
 )
 
 target_compile_features(GriffinWireless PRIVATE cxx_std_20)
