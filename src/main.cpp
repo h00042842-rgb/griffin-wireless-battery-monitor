@@ -314,44 +314,44 @@ void CreateControls(HWND window) {
 
     HWND title = CreateWindowW(L"STATIC", L"Griffin Wireless",
         WS_CHILD | WS_VISIBLE, 24, 18, 390, 38,
-        window, reinterpret_cast<HMENU>(IDC_TITLE), g_instance, nullptr);
+        window, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_TITLE)), g_instance, nullptr);
     HWND model = CreateWindowW(L"STATIC", L"Redragon Griffin M602-KS",
         WS_CHILD | WS_VISIBLE, 26, 58, 390, 24,
-        window, reinterpret_cast<HMENU>(IDC_MODEL), g_instance, nullptr);
+        window, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_MODEL)), g_instance, nullptr);
 
     g_percentLabel = CreateWindowW(L"STATIC", L"—",
         WS_CHILD | WS_VISIBLE | SS_CENTER,
         24, 88, 410, 78, window,
-        reinterpret_cast<HMENU>(IDC_PERCENT), g_instance, nullptr);
+        reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_PERCENT)), g_instance, nullptr);
 
     g_progress = CreateWindowExW(0, PROGRESS_CLASSW, nullptr,
         WS_CHILD | WS_VISIBLE | PBS_SMOOTH,
         28, 174, 402, 18, window,
-        reinterpret_cast<HMENU>(IDC_PROGRESS), g_instance, nullptr);
+        reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_PROGRESS)), g_instance, nullptr);
     SendMessageW(g_progress, PBM_SETRANGE, 0, MAKELPARAM(0, 100));
 
     g_statusLabel = CreateWindowW(L"STATIC",
         L"Ожидание первого ответа от USB-приёмника...",
         WS_CHILD | WS_VISIBLE | SS_LEFT,
         28, 205, 402, 48, window,
-        reinterpret_cast<HMENU>(IDC_STATUS), g_instance, nullptr);
+        reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_STATUS)), g_instance, nullptr);
 
     HWND refresh = CreateWindowW(L"BUTTON", L"Обновить сейчас",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
         28, 263, 150, 34, window,
-        reinterpret_cast<HMENU>(IDC_REFRESH), g_instance, nullptr);
+        reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_REFRESH)), g_instance, nullptr);
 
     g_autostartCheck = CreateWindowW(L"BUTTON",
         L"Автоматический запуск при старте Windows",
         WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX,
         194, 269, 250, 26, window,
-        reinterpret_cast<HMENU>(IDC_AUTOSTART), g_instance, nullptr);
+        reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_AUTOSTART)), g_instance, nullptr);
 
     HWND hint = CreateWindowW(L"STATIC",
         L"Закрытие окна сворачивает приложение в системный трей.",
         WS_CHILD | WS_VISIBLE | SS_LEFT,
         28, 306, 410, 22, window,
-        reinterpret_cast<HMENU>(IDC_HINT), g_instance, nullptr);
+        reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_HINT)), g_instance, nullptr);
 
     ApplyFont(title, g_titleFont);
     ApplyFont(g_percentLabel, g_percentFont);
@@ -422,7 +422,7 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message,
         }
         return 0;
 
-    case WM_TRAYICON:
+    case kTrayMessage:
         switch (LOWORD(lParam)) {
         case WM_LBUTTONUP:
         case WM_LBUTTONDBLCLK:
