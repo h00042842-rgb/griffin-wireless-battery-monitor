@@ -42,5 +42,8 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "GriffinWireless"; ValueData: """{app}\{#AppExeName}"" --startup"; Tasks: autostart; Flags: uninsdeletevalue
 
+[UninstallRun]
+Filename: "{sys}\reg.exe"; Parameters: "delete ""HKCU\Software\Microsoft\Windows\CurrentVersion\Run"" /v ""GriffinWireless"" /f"; Flags: runhidden
+
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "Запустить Griffin Wireless"; Flags: nowait postinstall skipifsilent
