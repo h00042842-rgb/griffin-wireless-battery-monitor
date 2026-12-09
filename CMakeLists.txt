@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.24)
 
 project(GriffinWireless VERSION 1.0.0 LANGUAGES CXX)
 
+# Link the MSVC runtime statically so the portable EXE has no VC runtime prerequisite.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 if(NOT WIN32)
     message(FATAL_ERROR "Griffin Wireless is a Windows-only application.")
 endif()
