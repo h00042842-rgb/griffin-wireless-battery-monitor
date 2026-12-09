@@ -42,6 +42,7 @@ bool g_trayAdded = false;
 bool g_hasReading = false;
 bool g_staleReading = false;
 bool g_lowBatteryNotified = false;
+bool g_startHidden = false;
 BatteryReading g_lastReading{};
 
 std::wstring ModulePath() {
@@ -371,8 +372,13 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message,
         g_window = window;
         CreateControls(window);
         AddTrayIcon();
-        SetTimer(window, kPollTimer, kPollIntervalMs, nullptr);
-        PostMessageW(window, kRefreshMessage, 0, 0);
+        if (g_startHidden) {
+            // Give the Redragon utility time to initialize at Windows sign-in.
+            SetTimer(window, kPollTimer, 15'000, nullptr);
+        } else {
+            SetTimer(window, kPollTimer, kPollIntervalMs, nullptr);
+            PostMessageW(window, kRefreshMessage, 0, 0);
+        }
         return 0;
 
     case WM_COMMAND:
@@ -410,6 +416,8 @@ LRESULT CALLBACK WindowProc(HWND window, UINT message,
 
     case WM_TIMER:
         if (wParam == kPollTimer) {
+            KillTimer(window, kPollTimer);
+            SetTimer(window, kPollTimer, kPollIntervalMs, nullptr);
             PollBattery();
         }
         return 0;
@@ -508,6 +516,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
     AdjustWindowRect(&rectangle,
         WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, FALSE);
 
+    const std::wstring commandLine = GetCommandLineW();
+    g_startHidden = commandLine.find(L"--startup") != std::wstring::npos;
+
     HWND window = CreateWindowExW(
         WS_EX_APPWINDOW,
         kWindowClass,
@@ -525,9 +536,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
         return 1;
     }
 
-    const std::wstring commandLine = GetCommandLineW();
-    const bool startHidden = commandLine.find(L"--startup") != std::wstring::npos;
-    if (!startHidden) {
+    if (!g_startHidden) {
         ShowWindow(window, showCommand == SW_HIDE ? SW_SHOWNORMAL : showCommand);
         UpdateWindow(window);
     }
