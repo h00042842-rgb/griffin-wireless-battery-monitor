@@ -15,6 +15,7 @@ constexpr wchar_t kWindowClass[] = L"GriffinWirelessMainWndClass";
 constexpr wchar_t kMutexName[] = L"Local\\GriffinWireless_M602KS_SingleInstance";
 constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr wchar_t kRunValue[] = L"GriffinWireless";
+constexpr int kTrayBatteryResourceId = 101;
 constexpr UINT kTrayMessage = WM_APP + 1;
 constexpr UINT kRefreshMessage = WM_APP + 2;
 constexpr UINT_PTR kPollTimer = 1;
@@ -39,6 +40,7 @@ HFONT g_titleFont = nullptr;
 HFONT g_percentFont = nullptr;
 HFONT g_normalFont = nullptr;
 bool g_trayAdded = false;
+HICON g_trayIcon = nullptr;
 bool g_hasReading = false;
 bool g_staleReading = false;
 bool g_lowBatteryNotified = false;
@@ -247,26 +249,37 @@ void AddTrayIcon() {
     data.uID = 1;
     data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     data.uCallbackMessage = kTrayMessage;
-    data.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+    const int iconWidth = GetSystemMetrics(SM_CXSMICON);
+    const int iconHeight = GetSystemMetrics(SM_CYSMICON);
+    g_trayIcon = static_cast<HICON>(LoadImageW(
+        g_instance, MAKEINTRESOURCEW(kTrayBatteryResourceId), IMAGE_ICON,
+        iconWidth, iconHeight, LR_DEFAULTCOLOR));
+    data.hIcon = g_trayIcon ? g_trayIcon : LoadIconW(nullptr, IDI_APPLICATION);
     StringCchCopyW(data.szTip, ARRAYSIZE(data.szTip), L"Griffin Wireless");
 
     g_trayAdded = Shell_NotifyIconW(NIM_ADD, &data) == TRUE;
     if (g_trayAdded) {
         UpdateTrayTip();
+    } else if (g_trayIcon) {
+        DestroyIcon(g_trayIcon);
+        g_trayIcon = nullptr;
     }
 }
 
 void RemoveTrayIcon() {
-    if (!g_trayAdded) {
-        return;
+    if (g_trayAdded) {
+        NOTIFYICONDATAW data{};
+        data.cbSize = sizeof(data);
+        data.hWnd = g_window;
+        data.uID = 1;
+        Shell_NotifyIconW(NIM_DELETE, &data);
+        g_trayAdded = false;
     }
 
-    NOTIFYICONDATAW data{};
-    data.cbSize = sizeof(data);
-    data.hWnd = g_window;
-    data.uID = 1;
-    Shell_NotifyIconW(NIM_DELETE, &data);
-    g_trayAdded = false;
+    if (g_trayIcon) {
+        DestroyIcon(g_trayIcon);
+        g_trayIcon = nullptr;
+    }
 }
 
 void ShowMainWindow() {
