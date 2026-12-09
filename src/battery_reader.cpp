@@ -23,6 +23,8 @@ constexpr ULONG kFeatureReportLength = 8;
 constexpr BYTE kReportId = 0x05;
 constexpr BYTE kBatteryCommand = 0x90;
 constexpr DWORD kQueryDelayMs = 20;
+constexpr DWORD kSampleSpacingMs = 80;
+constexpr std::size_t kBatterySampleCount = 5;
 
 // GUID_DEVINTERFACE_HID from the Windows HID class interface definition.
 constexpr GUID kHidInterfaceGuid{
@@ -252,20 +254,76 @@ ReadResult ReadM602KsBattery() {
         }
 
         matchingCollectionFound = true;
-        BatteryReading reading{};
-        DWORD queryError = ERROR_SUCCESS;
 
-        if (QueryBattery(device.get(), reading, queryError)) {
-            result.status = ReadStatus::Ok;
-            result.reading = reading;
-            result.detail = reading.usbConnected
-                ? (reading.charging ? L"Мышь подключена кабелем и заряжается."
-                                   : L"Мышь подключена кабелем.")
-                : L"Работа от аккумулятора.";
-            return result;
+        // A single report can vary by several percentage points. Take five
+        // independent read-only samples and use their median, not the last
+        // response. The receiver is queried only with its native 8-byte
+        // battery request; no settings or configuration commands are sent.
+        std::array<std::uint8_t, kBatterySampleCount> batterySamples{};
+        std::array<bool, kBatterySampleCount> usbStates{};
+        std::size_t validSamples = 0;
+
+        for (std::size_t sampleIndex = 0;
+             sampleIndex < kBatterySampleCount; ++sampleIndex) {
+            BatteryReading sample{};
+            DWORD queryError = ERROR_SUCCESS;
+
+            if (QueryBattery(device.get(), sample, queryError)) {
+                batterySamples[validSamples] = sample.percent;
+                usbStates[validSamples] = sample.usbConnected;
+                ++validSamples;
+            } else {
+                lastError = queryError;
+            }
+
+            if (sampleIndex + 1 < kBatterySampleCount) {
+                Sleep(kSampleSpacingMs);
+            }
         }
 
-        lastError = queryError;
+        if (validSamples < 3) {
+            continue;
+        }
+
+        // If the cable state changes while sampling, use the state reported
+        // by the majority of valid samples and discard samples from the
+        // minority state.
+        std::size_t usbCount = 0;
+        for (std::size_t i = 0; i < validSamples; ++i) {
+            if (usbStates[i]) {
+                ++usbCount;
+            }
+        }
+        const bool majorityUsbConnected = usbCount * 2 >= validSamples;
+
+        std::array<std::uint8_t, kBatterySampleCount> matchingSamples{};
+        std::size_t matchingCount = 0;
+        for (std::size_t i = 0; i < validSamples; ++i) {
+            if (usbStates[i] == majorityUsbConnected) {
+                matchingSamples[matchingCount++] = batterySamples[i];
+            }
+        }
+
+        std::uint8_t medianPercent = 0;
+        if (matchingCount < 3 ||
+            !CalculateMedianBatteryPercent(
+                matchingSamples, matchingCount, medianPercent)) {
+            lastError = ERROR_INVALID_DATA;
+            continue;
+        }
+
+        result.status = ReadStatus::Ok;
+        result.reading.percent = medianPercent;
+        result.reading.usbConnected = majorityUsbConnected;
+        result.reading.charging =
+            majorityUsbConnected && medianPercent < 100;
+        result.detail = result.reading.usbConnected
+            ? (result.reading.charging
+                ? L"Мышь подключена кабелем и заряжается."
+                : L"Мышь подключена кабелем.")
+            : L"Работа от аккумулятора.";
+        result.win32Error = ERROR_SUCCESS;
+        return result;
     }
 
     if (!matchingCollectionFound && lastError == ERROR_SUCCESS) {
@@ -284,6 +342,6 @@ ReadResult ReadM602KsBattery() {
 
     result.status = ReadStatus::NoResponse;
     result.win32Error = lastError;
-    result.detail = L"Приёмник найден, но не вернул корректный процент заряда.";
+    result.detail = L"Недостаточно корректных ответов приёмника для надёжного определения заряда.";
     return result;
 }
