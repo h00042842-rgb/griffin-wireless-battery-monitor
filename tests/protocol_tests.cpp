@@ -54,5 +54,27 @@ int main() {
     };
     assert(!ParseBatteryReport(unknownState, reading));
 
+    // Median-of-five rejects isolated jumps from the receiver.
+    std::uint8_t median = 0;
+    const std::array<std::uint8_t, 5> noisySamples{71, 74, 72, 73, 72};
+    assert(CalculateMedianBatteryPercent(noisySamples, noisySamples.size(), median));
+    assert(median == 72);
+
+    const std::array<std::uint8_t, 5> oneOutlier{99, 73, 74, 72, 73};
+    assert(CalculateMedianBatteryPercent(oneOutlier, oneOutlier.size(), median));
+    assert(median == 73);
+
+    assert(!CalculateMedianBatteryPercent(noisySamples, 2, median));
+
+    // The displayed value changes only after a second nearby measurement.
+    BatteryPercentStabilizer stabilizer;
+    assert(stabilizer.Update(71) == 71);
+    assert(stabilizer.Update(74) == 71);
+    assert(stabilizer.Update(72) == 71);
+    assert(stabilizer.Update(73) == 72);
+    assert(stabilizer.Update(71) == 72);
+    assert(stabilizer.Update(71) == 71);
+    assert(stabilizer.Update(55, true) == 55);
+
     return 0;
 }
