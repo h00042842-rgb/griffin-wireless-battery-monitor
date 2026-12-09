@@ -54,7 +54,7 @@ ctest --test-dir build -C Release --output-on-failure
 Готовый исполняемый файл:
 
 ```text
-build\\Release\\GriffinWireless.exe
+build\Release\GriffinWireless.exe
 ```
 
 ## Сборка через GitHub Actions
