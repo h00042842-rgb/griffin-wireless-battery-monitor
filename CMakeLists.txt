@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(GriffinWireless VERSION 1.0.0 LANGUAGES CXX)
+project(GriffinWireless VERSION 1.0.0 LANGUAGES CXX RC)
 
 # Link the MSVC runtime statically so the portable EXE has no VC runtime prerequisite.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
